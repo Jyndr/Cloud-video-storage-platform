@@ -103,6 +103,30 @@ class MemoryRedis {
     return list.shift();
   }
 
+  async lPush(key, value) {
+    let list = this.lists.get(key);
+    if (!list) {
+      list = [];
+      this.lists.set(key, list);
+    }
+    list.unshift(String(value));
+    return list.length;
+  }
+
+  async lTrim(key, start, stop) {
+    const list = this.lists.get(key);
+    if (!list) return 'OK';
+    const end = stop < 0 ? list.length + stop + 1 : stop + 1;
+    this.lists.set(key, list.slice(start, end));
+    return 'OK';
+  }
+
+  async lRange(key, start, stop) {
+    const list = this.lists.get(key) ?? [];
+    const end = stop < 0 ? list.length + stop + 1 : stop + 1;
+    return list.slice(start, end);
+  }
+
   // Instant wakeup when waiting for queued jobs in single-process mode
   waitPop(key) {
     const existing = this.lists.get(key);

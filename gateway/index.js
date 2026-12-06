@@ -6,6 +6,7 @@ import { connectDb } from './db.js';
 import { connectRedis, cluster } from './cluster.js';
 import { connectKafka } from './kafka.js';
 import { accountsRouter } from './routes/accounts.js';
+import { clusterRouter } from './routes/cluster.js';
 import { uploadsRouter } from './routes/uploads.js';
 import { playRouter } from './routes/play.js';
 import { startCleanupJob } from './cleanup.js';
@@ -48,6 +49,7 @@ export async function startGateway() {
   app.use(uploadsRouter);
   app.use(playRouter);
   app.use(accountsRouter);
+  app.use(clusterRouter);
 
   startCleanupJob();
 

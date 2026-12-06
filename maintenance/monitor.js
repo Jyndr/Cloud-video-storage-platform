@@ -1,6 +1,7 @@
 import { Blob } from './db.js';
 import { redis } from './cluster.js';
 import { NODES } from '../shared/cluster.js';
+import { pushClusterEvent } from '../shared/events.js';
 
 // Module 9: notice dead nodes from their heartbeats, and queue repairs.
 export function startMonitor({ requestCheck, log }) {
@@ -26,6 +27,7 @@ export function startMonitor({ requestCheck, log }) {
         if (dead.has(node.id)) {
           await redis.sRem('nodes:dead', node.id);
           log(`${node.id} is back. It rejoins as an empty node (its old data was already rebuilt elsewhere).`);
+          await pushClusterEvent(redis, 'up', `${node.id} rejoined cluster as an empty node`);
         }
         continue;
       }
@@ -37,6 +39,7 @@ export function startMonitor({ requestCheck, log }) {
       } else if (Date.now() - missingSince.get(node.id) > graceMs) {
         await redis.sAdd('nodes:dead', node.id);
         log(`${node.id} declared DEAD`);
+        await pushClusterEvent(redis, 'dead', `${node.id} declared DEAD after grace period — queuing repairs`);
         await queueEverythingOn(node.id);
       }
     }

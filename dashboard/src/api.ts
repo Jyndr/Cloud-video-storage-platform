@@ -23,8 +23,32 @@ export type ClusterNode = {
   zone: string;
   alive: boolean;
   dead: boolean;
+  offline: boolean;
+  controllable: boolean;
   usedBytes: number;
   lastBeatAt: number | null;
+};
+export type ClusterEvent = {
+  at: string;
+  kind: 'down' | 'up' | 'dead' | 'degraded' | 'repair' | 'error';
+  message: string;
+};
+export type ClusterStatusResponse = {
+  nodes: ClusterNode[];
+  events: ClusterEvent[];
+};
+export type VideoLayoutResponse = {
+  publicId: string;
+  status: VideoStatus;
+  files: { name: string; size: number; nodes: string[] }[];
+  parts: {
+    name: string;
+    scheme: 'replica' | 'ec';
+    size: number;
+    segments: string[];
+    nodes: string[];
+    pieces: { index: number; node: string | null }[];
+  }[];
 };
 export type UploadUrlResponse = { publicId: string; uploadUrl: string };
 export type UploadStartResponse = {

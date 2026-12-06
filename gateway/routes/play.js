@@ -1,10 +1,11 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { Video, Blob } from '../db.js';
-import { cluster } from '../cluster.js';
+import { cluster, redis } from '../cluster.js';
 import { requestCheck } from '../kafka.js';
 import { decode } from '../../shared/erasure.js';
 import { EC_DATA, SEGMENTS_PER_PART } from '../../shared/settings.js';
+import { pushClusterEvent } from '../../shared/events.js';
 
 export const playRouter = express.Router();
 
@@ -78,10 +79,18 @@ async function readEcSegment(blob, seg) {
   await Promise.all(others.map(async (p) => {
     try { available.set(p.index, await cluster.getBuffer(p.node, `${blob.key}/p${p.index}`, range)); } catch {}
   }));
-  if (available.size < EC_DATA) throw new Error(`Only ${available.size} pieces reachable, need ${EC_DATA}`);
+  if (available.size < EC_DATA) {
+    await pushClusterEvent(redis, 'error', `Playback failed for ${seg.name}: only ${available.size}/${EC_DATA} pieces alive`);
+    throw new Error(`Only ${available.size} pieces reachable, need ${EC_DATA}`);
+  }
 
   const bytes = decode(available, EC_DATA)[seg.piece];
   if (sha256(bytes) !== seg.sha256) throw new Error('Rebuilt segment failed its fingerprint check');
+  await pushClusterEvent(
+    redis,
+    'degraded',
+    `Degraded read: rebuilt ${seg.name} (missing piece p${seg.piece} on ${own.node || 'none'}) from ${available.size} of 9 pieces`,
+  );
   return bytes;
 }
 

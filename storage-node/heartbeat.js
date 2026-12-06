@@ -5,7 +5,7 @@ import { createStateClient, ensureConnected } from '../shared/redisClient.js';
 
 // Module 9: every 3 seconds this node says "I'm alive" in Redis (or shared memory store).
 // The key expires after 10 seconds, so if the node dies, the key disappears by itself.
-export async function startHeartbeat({ nodeId, zone, filesFolder }) {
+export async function startHeartbeat({ nodeId, zone, filesFolder, isOffline = () => false }) {
   const { client: redis } = createStateClient(createClient);
   await ensureConnected(redis);
 
@@ -20,13 +20,25 @@ export async function startHeartbeat({ nodeId, zone, filesFolder }) {
     }
     return total;
   }
-  const measure = async () => { usedBytes = await folderSize(filesFolder); };
+  const measure = async () => {
+    usedBytes = isOffline() ? 0 : await folderSize(filesFolder);
+  };
   await measure();
-  setInterval(measure, 30 * 1000);
+  setInterval(measure, 5 * 1000);
 
-  const beat = () => redis
-    .set(`node:${nodeId}`, JSON.stringify({ zone, usedBytes, at: Date.now() }), { EX: 10 })
-    .catch(() => {});
+  const beat = async () => {
+    if (isOffline()) return;
+    await redis
+      .set(`node:${nodeId}`, JSON.stringify({ zone, usedBytes, at: Date.now() }), { EX: 10 })
+      .catch(() => {});
+  };
   await beat();
   setInterval(beat, 3000);
+
+  return {
+    redis,
+    beatNow: beat,
+    measureNow: measure,
+    dropBeat: () => redis.del(`node:${nodeId}`).catch(() => {}),
+  };
 }

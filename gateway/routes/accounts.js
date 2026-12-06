@@ -2,8 +2,6 @@ import express from 'express';
 import { Account, ApiKey, Video } from '../db.js';
 import { hashPassword, verifyPassword, encrypt, newApiKey, newApiSecret } from '../crypto.js';
 import { createLoginToken, requireLogin } from '../session.js';
-import { NODES } from '../../shared/cluster.js';
-import { redis } from '../cluster.js';
 
 export const accountsRouter = express.Router();
 accountsRouter.use(express.json());
@@ -93,7 +91,7 @@ accountsRouter.delete('/keys/:apiKey', requireLogin, async (req, res) => {
   res.json({ revoked: req.params.apiKey });
 });
 
-// ---------- Videos & Cluster Status ----------
+// ---------- Videos ----------
 
 accountsRouter.get('/videos', requireLogin, async (req, res) => {
   const videos = await Video.find({ cloudName: req.cloudName })
@@ -110,23 +108,4 @@ accountsRouter.get('/videos', requireLogin, async (req, res) => {
     error: v.error,
     createdAt: v.createdAt,
   })));
-});
-
-// Live storage cluster status for the Overview page
-accountsRouter.get('/cluster/nodes', requireLogin, async (_req, res) => {
-  const beats = await redis.mGet(NODES.map((n) => `node:${n.id}`));
-  const dead = new Set(await redis.sMembers('nodes:dead'));
-  const result = NODES.map((n, i) => {
-    const beat = beats[i] ? JSON.parse(beats[i]) : null;
-    const isDead = dead.has(n.id);
-    return {
-      id: n.id,
-      zone: n.zone,
-      alive: Boolean(beat) && !isDead,
-      dead: isDead,
-      usedBytes: beat?.usedBytes ?? 0,
-      lastBeatAt: beat?.at ?? null,
-    };
-  });
-  res.json(result);
 });

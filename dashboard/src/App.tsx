@@ -10,6 +10,7 @@ import { Signup } from './pages/Signup';
 import { Overview } from './pages/Overview';
 import { Keys } from './pages/Keys';
 import { Videos } from './pages/Videos';
+import { StorageEngine } from './pages/StorageEngine';
 
 // Pages for logged-in people only
 function RequireLogin({ children }: { children: ReactNode }) {
@@ -38,6 +39,7 @@ export function App() {
           <Route index element={<Overview />} />
           <Route path="videos" element={<Videos />} />
           <Route path="keys" element={<Keys />} />
+          <Route path="engine" element={<StorageEngine />} />
         </Route>
 
         {/* Friendly redirects for legacy paths */}

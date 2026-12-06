@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import { Blob } from './db.js';
-import { cluster } from './cluster.js';
+import { cluster, redis } from './cluster.js';
 import { zoneOf } from '../shared/cluster.js';
 import { pickReplacement } from '../shared/placement.js';
 import { rebuildPiece } from '../shared/erasure.js';
 import { ZONES, EC_DATA, EC_PARITY } from '../shared/settings.js';
+import { pushClusterEvent } from '../shared/events.js';
 
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
@@ -52,6 +53,7 @@ async function checkReplica(blob, alive, aliveIds, log) {
       await cluster.put(target.id, blob.key, source, source.length, blob.sha256);
       nodes.push(target.id);
       log(`${blob.key}: new copy on ${target.id} (zone ${zone})`);
+      await pushClusterEvent(redis, 'repair', `Replicated ${blob.key} → ${target.id} (Zone ${zone})`);
     } catch (error) { log(`${blob.key}: copy to ${target.id} failed: ${error.message}`); }
   }
   await Blob.updateOne({ _id: blob._id }, { nodes, lastCheckedAt: new Date() });
@@ -93,6 +95,7 @@ async function checkErasureCoded(blob, alive, aliveIds, log) {
     try {
       await cluster.put(target.id, `${blob.key}/p${index}`, rebuilt, rebuilt.length, pieces[index].sha256);
       log(`${blob.key}: rebuilt piece ${index} from 5 others → ${target.id} (zone ${zone})`);
+      await pushClusterEvent(redis, 'repair', `Rebuilt ${blob.key} piece p${index} from 5 pieces → ${target.id} (Zone ${zone})`);
       pieces[index].node = target.id;
       holding.push(target.id);
     } catch (error) { log(`${blob.key}: writing piece ${index} failed: ${error.message}`); }

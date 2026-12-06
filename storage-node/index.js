@@ -4,8 +4,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { saveFile } from './saveFile.js';
 import { startHeartbeat } from './heartbeat.js';
+import { pushClusterEvent } from '../shared/events.js';
 
 const SAFE_NAME = /^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9]+)?$/;
+
+export function getNodeControllers() {
+  if (!globalThis.__STREAMVAULT_NODE_CONTROLLERS__) {
+    globalThis.__STREAMVAULT_NODE_CONTROLLERS__ = new Map();
+  }
+  return globalThis.__STREAMVAULT_NODE_CONTROLLERS__;
+}
 
 export async function startStorageNode({
   nodeId = process.env.NODE_ID,
@@ -25,7 +33,17 @@ export async function startStorageNode({
   fs.mkdirSync(TMP_FOLDER, { recursive: true });
   fs.mkdirSync(FILES_FOLDER, { recursive: true });
 
+  let offline = false;
+
   const app = express();
+
+  // Simulate node failure cleanly when killed from Storage Engine UI
+  app.use((req, res, next) => {
+    if (offline) {
+      return res.status(503).json({ error: `Node ${nodeId} is offline` });
+    }
+    next();
+  });
 
   // Only our own services know this token.
   app.use('/pieces', (req, res, next) => {
@@ -77,13 +95,42 @@ export async function startStorageNode({
 
   app.get('/health', (req, res) => res.json({ node: nodeId, zone, status: 'ok' }));
 
+  let hb;
   await new Promise((resolve) => {
     app.listen(port, async () => {
       log(`zone ${zone}, http://localhost:${port}, data in ${resolvedDir}`);
-      await startHeartbeat({ nodeId, zone, filesFolder: FILES_FOLDER });
+      hb = await startHeartbeat({ nodeId, zone, filesFolder: FILES_FOLDER, isOffline: () => offline });
       resolve();
     });
   });
+
+  const controller = {
+    id: nodeId,
+    zone,
+    isOffline: () => offline,
+    async kill() {
+      if (offline) return;
+      offline = true;
+      await hb.dropBeat();
+      log('simulated node failure (offline)');
+      await pushClusterEvent(hb.redis, 'down', `Node ${nodeId} (Zone ${zone}) went offline`);
+    },
+    async revive({ wipe = true } = {}) {
+      if (!offline) return;
+      if (wipe) {
+        await fs.promises.rm(FILES_FOLDER, { recursive: true, force: true });
+        await fs.promises.mkdir(FILES_FOLDER, { recursive: true });
+      }
+      offline = false;
+      await hb.measureNow();
+      await hb.beatNow();
+      log('rejoined cluster as empty node');
+      await pushClusterEvent(hb.redis, 'up', `Node ${nodeId} (Zone ${zone}) revived as empty node`);
+    },
+  };
+
+  getNodeControllers().set(nodeId, controller);
+  return controller;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
