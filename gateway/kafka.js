@@ -1,25 +1,17 @@
 import { Kafka } from 'kafkajs';
 import { redis } from './cluster.js';
+import { createQueue } from '../shared/queue.js';
 
-const kafka = new Kafka({ clientId: 'gateway', brokers: [process.env.KAFKA_BROKER] });
-const producer = kafka.producer();
+const queue = createQueue({ clientId: 'gateway', redis, Kafka });
 
 export async function connectKafka() {
-  const admin = kafka.admin();
-  await admin.connect();
-  await admin.createTopics({
-    topics: [
-      { topic: 'video.uploaded', numPartitions: 3 },   // → processing workers
-      { topic: 'blob.check', numPartitions: 3 },       // → repair workers (Modules 9–11)
-    ],
-  });
-  await admin.disconnect();
-  await producer.connect();
-  console.log('Connected to Kafka');
+  await queue.ensureTopics(['video.uploaded', 'blob.check']);
+  await queue.connectProducer();
+  console.log(`[gateway] Queue ready (${queue.mode})`);
 }
 
 export async function publish(topic, key, value) {
-  await producer.send({ topic, messages: [{ key, value: JSON.stringify(value) }] });
+  await queue.publish(topic, key, value);
 }
 
 // "Please check and repair this blob". At most once a minute per blob,

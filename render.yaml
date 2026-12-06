@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ourcloud-backend
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URL
+        sync: false
+      - key: MONGO_DB_NAME
+        value: cloud-video-storage
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MASTER_KEY
+        generateValue: true
+      - key: INTERNAL_TOKEN
+        generateValue: true
+      - key: CHUNK_SIZE_MB
+        value: "10"
+      - key: PART_SCHEME
+        value: ec
+      - key: CORS_ORIGIN
+        value: "*"

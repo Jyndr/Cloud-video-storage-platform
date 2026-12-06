@@ -1,7 +1,7 @@
 import { createClient } from 'redis';
 import { createCluster } from '../shared/cluster.js';
+import { createStateClient } from '../shared/redisClient.js';
 
-export const redis = createClient({ url: process.env.REDIS_URL });
-redis.on('error', (error) => console.log(`Redis error: ${error.message}`));
+export const { client: redis, isMemory } = createStateClient(createClient);
 
 export const cluster = createCluster({ redis, internalToken: process.env.INTERNAL_TOKEN });

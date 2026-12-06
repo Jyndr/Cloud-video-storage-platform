@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, playUrl } from '../api';
+import { Link } from 'react-router';
+import { api, playUrl, publicPlayUrl } from '../api';
 import type { VideoRow } from '../api';
 import { useAuth } from '../auth';
 import { formatBytes, formatDate, formatDuration } from '../format';
@@ -27,14 +28,21 @@ export function Videos() {
   }, [busy, load]);
 
   // Full public URL a customer would give to a player
-  const publicLink = (v: VideoRow) => `${window.location.origin}${playUrl(cloud, v.publicId, 'master.m3u8')}`;
+  const publicLink = (v: VideoRow) => publicPlayUrl(cloud, v.publicId, 'master.m3u8');
 
   return (
     <>
       <PageHeader
         title="Videos"
         description="Everything uploaded to your cloud. Updates by itself while videos are processing."
-        action={<Button variant="outline" onClick={load}>Refresh</Button>}
+        action={
+          <div className="flex items-center gap-3">
+            <Button variant="outline" onClick={load}>Refresh</Button>
+            <Link to="/upload">
+              <Button>Upload video</Button>
+            </Link>
+          </div>
+        }
       />
       <ErrorText message={error} />
 
@@ -42,7 +50,10 @@ export function Videos() {
       {videos?.length === 0 && (
         <div className="border border-dashed border-neutral-800 p-16 text-center">
           <p className="text-lg">No videos yet</p>
-          <p className="mt-2 text-sm text-neutral-500">Create an upload key, then upload from your app.</p>
+          <p className="mt-2 text-sm text-neutral-500">Upload a video directly or use an API key from your app.</p>
+          <Link to="/upload" className="mt-6 inline-block">
+            <Button>Upload your first video</Button>
+          </Link>
         </div>
       )}
 

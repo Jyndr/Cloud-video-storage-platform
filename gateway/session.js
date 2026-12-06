@@ -1,17 +1,17 @@
 import jwt from 'jsonwebtoken';
 import { Account } from './db.js';
 
-const JWT_SECRET = process.env.JWT_SECRET;
 const EXPIRES_IN = process.env.LOGIN_TOKEN_EXPIRES_IN || '8h';
+const getJwtSecret = () => process.env.JWT_SECRET;
 
 // Called after a successful login or signup
 export function createLoginToken(account) {
   const token = jwt.sign(
     { cloudName: account.cloudName, tokenVersion: account.tokenVersion },
-    JWT_SECRET,
-    { expiresIn: EXPIRES_IN },             // the expiry goes INSIDE the signed data
+    getJwtSecret(),
+    { expiresIn: EXPIRES_IN }, // the expiry goes INSIDE the signed data
   );
-  const { exp } = jwt.decode(token);       // exp = expiry time, in seconds
+  const { exp } = jwt.decode(token); // exp = expiry time, in seconds
   return { token, expiresAt: new Date(exp * 1000) };
 }
 
@@ -25,7 +25,7 @@ export async function requireLogin(req, res, next) {
   // 2. Check the signature and the expiry
   let data;
   try {
-    data = jwt.verify(token, JWT_SECRET);
+    data = jwt.verify(token, getJwtSecret());
   } catch (error) {
     const message = error.name === 'TokenExpiredError'
       ? 'Your session has expired, please log in again'

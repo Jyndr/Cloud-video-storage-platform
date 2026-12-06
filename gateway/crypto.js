@@ -14,11 +14,20 @@ export function verifyPassword(password, stored) {
 }
 
 // ---------- API secrets: ENCRYPT them (Module 4 needs the original back for HMAC) ----------
-const MASTER_KEY = Buffer.from(process.env.MASTER_KEY, 'hex'); // 32 bytes
+function getMasterKey() {
+  const raw = process.env.MASTER_KEY;
+  if (!raw) {
+    throw new Error('MASTER_KEY environment variable is required');
+  }
+  if (/^[0-9a-fA-F]{64}$/.test(raw)) {
+    return Buffer.from(raw, 'hex');
+  }
+  return crypto.createHash('sha256').update(raw).digest();
+}
 
 export function encrypt(text) {
   const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', MASTER_KEY, iv);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getMasterKey(), iv);
   const encrypted = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `${iv.toString('hex')}:${tag.toString('hex')}:${encrypted.toString('hex')}`;
@@ -26,7 +35,7 @@ export function encrypt(text) {
 
 export function decrypt(stored) {
   const [iv, tag, encrypted] = stored.split(':').map((part) => Buffer.from(part, 'hex'));
-  const decipher = crypto.createDecipheriv('aes-256-gcm', MASTER_KEY, iv);
+  const decipher = crypto.createDecipheriv('aes-256-gcm', getMasterKey(), iv);
   decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8');
 }

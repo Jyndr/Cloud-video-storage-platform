@@ -1,9 +1,10 @@
 import mongoose from 'mongoose';
 import { defineModels } from '../shared/models.js';
+import { connectMongo } from '../shared/mongo.js';
 
 export const { Video, Blob } = defineModels(mongoose);
 
 export async function connectDb() {
-  await mongoose.connect(process.env.MONGO_URL);
-  console.log('Connected to MongoDB');
+  if (mongoose.connection.readyState === 1) return;
+  await connectMongo(mongoose, 'processing-worker');
 }

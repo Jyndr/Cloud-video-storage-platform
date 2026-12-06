@@ -7,6 +7,7 @@ import { Signup } from './pages/Signup';
 import { Overview } from './pages/Overview';
 import { Keys } from './pages/Keys';
 import { Videos } from './pages/Videos';
+import { Upload } from './pages/Upload';
 
 // Pages for logged-in people only
 function RequireLogin({ children }: { children: ReactNode }) {
@@ -29,6 +30,7 @@ export function App() {
       <Route element={<RequireLogin><Layout /></RequireLogin>}>
         <Route path="/" element={<Overview />} />
         <Route path="/videos" element={<Videos />} />
+        <Route path="/upload" element={<Upload />} />
         <Route path="/keys" element={<Keys />} />
       </Route>
 

@@ -1,5 +1,7 @@
 // Everything that talks to the Gateway lives here.
 
+export const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+
 export type Role = 'admin' | 'upload' | 'read';
 export type VideoStatus = 'UPLOADING' | 'UPLOADED' | 'PROCESSING' | 'READY' | 'FAILED';
 
@@ -16,6 +18,31 @@ export type VideoRow = {
   error?: string;
   createdAt: string;
 };
+export type ClusterNode = {
+  id: string;
+  zone: string;
+  alive: boolean;
+  dead: boolean;
+  usedBytes: number;
+  lastBeatAt: number | null;
+};
+export type UploadUrlResponse = { publicId: string; uploadUrl: string };
+export type UploadStartResponse = {
+  cloudName: string;
+  publicId: string;
+  uploadToken: string;
+  chunkSize: number;
+  totalChunks: number;
+};
+export type UploadStatusResponse = {
+  status: VideoStatus;
+  totalChunks: number;
+  chunkSize: number;
+  received: number[];
+  missing: number[];
+  renditions: string[];
+  error?: string;
+};
 
 export class ApiError extends Error {
   status: number;
@@ -31,7 +58,7 @@ const SESSION_KEY = 'ourcloud.session';
 export function loadSession(): Session | null {
   try {
     const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null') as Session | null;
-    if (session && new Date(session.expiresAt) > new Date()) return session;   // still valid
+    if (session && new Date(session.expiresAt) > new Date()) return session; // still valid
   } catch {
     /* broken value: treat as logged out */
   }
@@ -56,7 +83,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (session) headers.Authorization = `Bearer ${session.token}`;
 
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE}${path}`, {
     method: options.method ?? 'GET',
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -64,11 +91,17 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    if (res.status === 401 && session) onUnauthorized();   // our session is no longer valid
+    if (res.status === 401 && session) onUnauthorized(); // our session is no longer valid
     throw new ApiError(res.status, data.error || `Request failed (${res.status})`);
   }
   return data as T;
 }
 
 // Public playback URLs (no login needed, same as any player on any website)
-export const playUrl = (cloud: string, publicId: string, file: string) => `/api/play/${cloud}/${publicId}/${file}`;
+export const playUrl = (cloud: string, publicId: string, file: string) =>
+  `${API_BASE}/play/${cloud}/${publicId}/${file}`;
+
+export const publicPlayUrl = (cloud: string, publicId: string, file: string) => {
+  const base = API_BASE.startsWith('http') ? API_BASE : `${window.location.origin}${API_BASE}`;
+  return `${base}/play/${cloud}/${publicId}/${file}`;
+};

@@ -15,6 +15,7 @@ dist-ssr/
 storage-node/data/
 storage-node/test.bin
 processing-worker/work/
+runtime-data/
 
 # Logs
 logs/

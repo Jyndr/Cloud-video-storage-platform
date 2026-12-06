@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
-import type { ApiKeyRow, Me, VideoRow } from '../api';
+import type { ApiKeyRow, ClusterNode, Me, VideoRow } from '../api';
 import { useAuth } from '../auth';
-import { formatDate } from '../format';
+import { formatBytes, formatDate } from '../format';
 import { Button, Card, CodeBlock, ErrorText, PageHeader } from '../components/ui';
 
 export function Overview() {
@@ -11,14 +11,21 @@ export function Overview() {
   const [me, setMe] = useState<Me | null>(null);
   const [keys, setKeys] = useState<ApiKeyRow[]>([]);
   const [videos, setVideos] = useState<VideoRow[]>([]);
+  const [nodes, setNodes] = useState<ClusterNode[]>([]);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([api<Me>('/accounts/me'), api<ApiKeyRow[]>('/keys'), api<VideoRow[]>('/videos')])
-      .then(([meData, keyData, videoData]) => {
+    Promise.all([
+      api<Me>('/accounts/me'),
+      api<ApiKeyRow[]>('/keys'),
+      api<VideoRow[]>('/videos'),
+      api<ClusterNode[]>('/cluster/nodes'),
+    ])
+      .then(([meData, keyData, videoData, nodeData]) => {
         setMe(meData);
         setKeys(keyData);
         setVideos(videoData);
+        setNodes(nodeData);
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -27,7 +34,7 @@ export function Overview() {
     { label: 'Active keys', value: keys.filter((k) => k.status === 'active').length },
     { label: 'Videos ready', value: videos.filter((v) => v.status === 'READY').length },
     { label: 'In progress', value: videos.filter((v) => v.status !== 'READY' && v.status !== 'FAILED').length },
-    { label: 'Failed', value: videos.filter((v) => v.status === 'FAILED').length },
+    { label: 'Alive nodes', value: `${nodes.filter((n) => n.alive).length}/${nodes.length || 9}` },
   ];
 
   const envExample = `# .env on YOUR server (never in the browser)
@@ -46,7 +53,15 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
 
   return (
     <>
-      <PageHeader title="Overview" description={me ? `Signed in as ${me.email}` : 'Loading…'} />
+      <PageHeader
+        title="Overview"
+        description={me ? `Signed in as ${me.email}` : 'Loading…'}
+        action={
+          <Link to="/upload">
+            <Button>Upload video</Button>
+          </Link>
+        }
+      />
       <ErrorText message={error} />
 
       {/* Stats */}
@@ -58,6 +73,30 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
           </div>
         ))}
       </div>
+
+      {/* Live 9-node cluster */}
+      {nodes.length > 0 && (
+        <div className="mt-10">
+          <p className="mb-3 text-xs uppercase tracking-widest text-neutral-500">
+            Distributed Storage Cluster (3 Zones · 5+4 Erasure Coding)
+          </p>
+          <div className="grid grid-cols-3 gap-3 md:grid-cols-9">
+            {nodes.map((node) => (
+              <div
+                key={node.id}
+                className={`border p-3 font-mono ${node.alive ? 'border-neutral-800 bg-black' : 'border-dashed border-neutral-700 text-neutral-600'}`}
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span>{node.id}</span>
+                  <span className={`h-1.5 w-1.5 rounded-full ${node.alive ? 'bg-white' : 'bg-neutral-700'}`} />
+                </div>
+                <p className="mt-2 text-[11px] text-neutral-500">Zone {node.zone}</p>
+                <p className="mt-1 text-[11px] text-neutral-400">{formatBytes(node.usedBytes)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {/* Account */}
@@ -74,9 +113,12 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
           <ol className="mt-4 space-y-3 text-sm text-neutral-300">
             <li>
               <span className="mr-3 font-mono text-neutral-600">01</span>
-              <Link to="/keys" className="underline underline-offset-4">Create an upload key</Link>
+              <Link to="/upload" className="underline underline-offset-4">Upload a video directly</Link> in your browser
             </li>
-            <li><span className="mr-3 font-mono text-neutral-600">02</span>Put it in your server's .env</li>
+            <li>
+              <span className="mr-3 font-mono text-neutral-600">02</span>
+              Or <Link to="/keys" className="underline underline-offset-4">create an API key</Link> for your own backend
+            </li>
             <li><span className="mr-3 font-mono text-neutral-600">03</span>Sign upload URLs with the SDK</li>
             <li>
               <span className="mr-3 font-mono text-neutral-600">04</span>

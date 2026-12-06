@@ -5,6 +5,7 @@ import { Logo } from './ui';
 const links = [
   { to: '/', label: 'Overview', end: true },
   { to: '/videos', label: 'Videos', end: false },
+  { to: '/upload', label: 'Upload', end: false },
   { to: '/keys', label: 'API Keys', end: false },
 ];
 
