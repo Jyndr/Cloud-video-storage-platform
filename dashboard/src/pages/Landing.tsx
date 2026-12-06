@@ -18,8 +18,8 @@ export function Landing() {
         </p>
       </div>
 
-      {/* Simple 4-step flow */}
-      <div className="mt-8 grid gap-4 border border-neutral-800 bg-neutral-950 p-6 md:grid-cols-4">
+      {/* Simple 3-step flow */}
+      <div className="mt-8 grid gap-4 border border-neutral-800 bg-neutral-950 p-6 md:grid-cols-3">
         <div>
           <p className="font-mono text-xs text-neutral-500">STEP 1</p>
           <p className="mt-2 font-medium">Open StreamVault Cloud</p>
@@ -39,18 +39,10 @@ export function Landing() {
         </div>
         <div>
           <p className="font-mono text-xs text-neutral-500">STEP 3</p>
-          <p className="mt-2 font-medium">Upload &amp; play</p>
+          <p className="mt-2 font-medium">Upload &amp; play from Your App Server</p>
           <p className="mt-1 text-sm text-neutral-400">
-            Open <strong className="text-white">Your App Server</strong>, paste your credentials, upload a video (or use
-            our built-in 720p sample), and play it.
-          </p>
-        </div>
-        <div>
-          <p className="font-mono text-xs text-neutral-500">STEP 4</p>
-          <p className="mt-2 font-medium">Break the cluster</p>
-          <p className="mt-1 text-sm text-neutral-400">
-            Open <span className="font-mono text-white">Storage Engine</span> in StreamVault Cloud, kill up to 4 of 9
-            nodes, and watch playback still work.
+            Open <strong className="text-white">Your App Server</strong>, paste your credentials, upload any video (or
+            use our built-in 720p sample), and play it.
           </p>
         </div>
       </div>

@@ -5,7 +5,7 @@ const links = [
   { to: '/platform', label: 'Overview', end: true },
   { to: '/platform/videos', label: 'Videos', end: false },
   { to: '/platform/keys', label: 'API Keys', end: false },
-  { to: '/platform/engine', label: 'Storage Engine', end: false },
+  { to: '/platform/engine', label: 'Storage Engine (Try)', end: false },
 ];
 
 export function Layout() {
