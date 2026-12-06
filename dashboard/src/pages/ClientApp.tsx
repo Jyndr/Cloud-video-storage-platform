@@ -170,7 +170,7 @@ export function ClientApp() {
       const res = await fetch('/sample-video.mp4');
       if (!res.ok) throw new Error('Could not load sample video');
       const blob = await res.blob();
-      const sampleFile = new File([blob], 'big-buck-bunny-720p.mp4', { type: 'video/mp4' });
+      const sampleFile = new File([blob], 'jellyfish-1080p.mp4', { type: 'video/mp4' });
       onPickFile(sampleFile);
     } catch (err) {
       setError((err as Error).message);
@@ -505,7 +505,7 @@ export function ClientApp() {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-neutral-500">No video handy?</span>
             <Button type="button" variant="ghost" disabled={loadingSample || phase === 'uploading'} onClick={loadSampleVideo} className="px-2 py-1 text-xs underline underline-offset-4">
-              {loadingSample ? 'Loading sample…' : 'Use built-in 720p sample video (4.8 MB)'}
+              {loadingSample ? 'Loading sample…' : 'Use built-in 1080p Jellyfish sample (6.8 MB)'}
             </Button>
           </div>
 

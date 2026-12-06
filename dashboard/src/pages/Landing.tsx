@@ -42,7 +42,7 @@ export function Landing() {
           <p className="mt-2 font-medium">Upload &amp; play from Your App Server</p>
           <p className="mt-1 text-sm text-neutral-400">
             Open <strong className="text-white">Your App Server</strong>, paste your credentials, upload any video (or
-            use our built-in 720p sample), and play it.
+            use our built-in 1080p sample), and play it.
           </p>
         </div>
       </div>

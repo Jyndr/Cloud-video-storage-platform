@@ -134,7 +134,7 @@ export function Videos() {
               <Player src={playUrl(cloud, playing.publicId, 'master.m3u8')} />
             </div>
             <p className="mt-3 text-xs text-neutral-600">
-              Qualities: {playing.qualities.join(', ')} · the player picks one automatically from your network speed
+              Available qualities: {playing.qualities.join(', ')} · click a quality above to switch or leave on Auto
             </p>
           </div>
         </div>
