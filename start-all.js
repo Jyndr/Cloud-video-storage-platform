@@ -23,7 +23,7 @@ if (!process.env.MONGO_URL) {
 
 // Defaults so single-container deployment boots cleanly even with minimal env config
 process.env.PORT ||= '3000';
-process.env.CHUNK_SIZE_MB ||= '1';
+process.env.CHUNK_SIZE_MB ||= '0.5';
 process.env.UPLOAD_IDLE_MINUTES ||= '75';
 process.env.PART_SCHEME ||= 'ec';
 process.env.STORAGE_HOST ||= '127.0.0.1';

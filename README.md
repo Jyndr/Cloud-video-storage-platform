@@ -54,7 +54,7 @@ It also includes an interactive dual-dashboard web interface so anyone can test 
 - Server-side **HMAC-SHA256** signed upload URLs (`sdk/index.js` & `gateway/signature.js`) with byte-size caps (`max_bytes`) and expiration timestamps so `API_SECRET` never needs to live in a production browser.
 
 ### 2. Resumable Chunked Uploads with Integrity Verification
-- Files are split into `1 MB` chunks (`CHUNK_SIZE_MB`) in the browser, hashed with `SHA-256` (`crypto.subtle.digest`), and uploaded 3 chunks in parallel with automatic retries.
+- Files are split into `512 KB` chunks (`CHUNK_SIZE_MB=0.5`) in the browser, hashed with `SHA-256` (`crypto.subtle.digest`), and uploaded 3 chunks in parallel with automatic retries.
 - **Pause & Resume** persists active upload metadata in `sessionStorage` and queries `GET /uploads/:cloud/:publicId` to send only missing chunks.
 - Idle incomplete uploads are automatically garbage-collected (`gateway/cleanup.js`).
 
@@ -102,7 +102,7 @@ It also includes an interactive dual-dashboard web interface so anyone can test 
 
 1. Open the deployed frontend (or `http://localhost:5173` locally).
 2. Open **StreamVault Cloud**, sign up for a cloud account, go to **API Keys**, create an `upload` key, and copy the `.env` block (`CLOUD_NAME`, `API_KEY`, `API_SECRET`).
-3. Switch to **Your App Server** in the top bar, paste your `.env` credentials, pick any video (or click **"Use built-in 1080p Jellyfish sample (6.8 MB)"**), and click **Upload Video**.
+3. Switch to **Your App Server** in the top bar, paste your `.env` credentials, pick any video (or click **"Use built-in 1080p Cat sample (1.8 MB)"**), and click **Upload Video**.
 4. Once status reaches `READY`, click **Play Video** and switch between `Auto`, `360p`, `720p`, and `1080p` — or visit **StreamVault Cloud → Storage Engine (Try)** to turn off servers and test fault-tolerant playback.
 
 ---
@@ -159,7 +159,7 @@ npm --prefix dashboard run dev
 | `JWT_SECRET` | Secret for login JWTs | 64-char random string |
 | `MASTER_KEY` | Secret for AES-256-GCM API key encryption | 64-char hex string |
 | `INTERNAL_TOKEN` | Shared auth token between Gateway & storage nodes | 64-char hex string |
-| `CHUNK_SIZE_MB` | Upload chunk size in MB | `1` |
+| `CHUNK_SIZE_MB` | Upload chunk size in MB | `0.5` |
 | `PART_SCHEME` | Segment storage scheme (`ec` or `replica`) | `ec` |
 | `FFMPEG_PRESET` | x264 preset (`ultrafast` recommended for 512 MB RAM) | `ultrafast` |
 | `FFMPEG_THREADS` | ffmpeg thread cap | `1` |
