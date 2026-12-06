@@ -98,10 +98,11 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 }
 
 // Public playback URLs (no login needed, same as any player on any website)
+export const gatewayBase = () =>
+  API_BASE.startsWith('http') ? API_BASE : `${window.location.origin}${API_BASE}`;
+
 export const playUrl = (cloud: string, publicId: string, file: string) =>
   `${API_BASE}/play/${cloud}/${publicId}/${file}`;
 
-export const publicPlayUrl = (cloud: string, publicId: string, file: string) => {
-  const base = API_BASE.startsWith('http') ? API_BASE : `${window.location.origin}${API_BASE}`;
-  return `${base}/play/${cloud}/${publicId}/${file}`;
-};
+export const publicPlayUrl = (cloud: string, publicId: string, file: string) =>
+  `${gatewayBase()}/play/${cloud}/${publicId}/${file}`;

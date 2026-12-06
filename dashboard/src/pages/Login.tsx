@@ -62,7 +62,7 @@ export function Login() {
 
       <p className="mt-8 text-sm text-neutral-500">
         No account?{' '}
-        <Link to="/signup" className="text-white underline underline-offset-4">
+        <Link to="/platform/signup" className="text-white underline underline-offset-4">
           Create one
         </Link>
       </p>

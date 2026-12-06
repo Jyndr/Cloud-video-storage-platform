@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { api } from '../api';
 import type { ApiKeyRow, NewKey, Role } from '../api';
 import { useAuth } from '../auth';
@@ -67,9 +68,14 @@ export function Keys() {
             <SecretLine label="API secret" value={created.apiSecret} />
             <CodeBlock code={`CLOUD_NAME=${session?.cloudName}\nAPI_KEY=${created.apiKey}\nAPI_SECRET=${created.apiSecret}`} />
           </div>
-          <Button className="mt-6" onClick={() => setCreated(null)}>
-            I've saved it
-          </Button>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link to="/client">
+              <Button>Paste in Your Backend (Client App) →</Button>
+            </Link>
+            <Button variant="outline" onClick={() => setCreated(null)}>
+              I&apos;ve saved it
+            </Button>
+          </div>
         </div>
       )}
 

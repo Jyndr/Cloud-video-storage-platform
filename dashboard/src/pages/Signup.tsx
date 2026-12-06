@@ -66,7 +66,7 @@ export function Signup() {
       </form>
       <p className="mt-8 text-sm text-neutral-500">
         Already have an account?{' '}
-        <Link to="/login" className="text-white underline underline-offset-4">
+        <Link to="/platform/login" className="text-white underline underline-offset-4">
           Log in
         </Link>
       </p>

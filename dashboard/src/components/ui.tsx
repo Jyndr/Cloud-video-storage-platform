@@ -129,7 +129,7 @@ export function StatusBadge({ status }: { status: VideoStatus }) {
 // ---------- The two-column screen used by Login and Signup ----------
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-[calc(100vh-53px)] lg:grid-cols-2">
       <div className="hidden flex-col justify-between border-r border-neutral-800 p-12 lg:flex">
         <Logo />
         <div>

@@ -3,18 +3,17 @@ import { useAuth } from '../auth';
 import { Logo } from './ui';
 
 const links = [
-  { to: '/', label: 'Overview', end: true },
-  { to: '/videos', label: 'Videos', end: false },
-  { to: '/upload', label: 'Upload', end: false },
-  { to: '/keys', label: 'API Keys', end: false },
+  { to: '/platform', label: 'Overview', end: true },
+  { to: '/platform/videos', label: 'Videos', end: false },
+  { to: '/platform/keys', label: 'API Keys', end: false },
 ];
 
 export function Layout() {
   const { session, logout } = useAuth();
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-neutral-800 p-6">
+    <div className="flex min-h-[calc(100vh-53px)]">
+      <aside className="sticky top-[53px] flex h-[calc(100vh-53px)] w-60 shrink-0 flex-col border-r border-neutral-800 p-6">
         <Logo />
 
         <nav className="mt-12 space-y-1">

@@ -57,8 +57,8 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
         title="Overview"
         description={me ? `Signed in as ${me.email}` : 'Loading…'}
         action={
-          <Link to="/upload">
-            <Button>Upload video</Button>
+          <Link to="/platform/keys">
+            <Button>Generate API Key</Button>
           </Link>
         }
       />
@@ -113,16 +113,19 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
           <ol className="mt-4 space-y-3 text-sm text-neutral-300">
             <li>
               <span className="mr-3 font-mono text-neutral-600">01</span>
-              <Link to="/upload" className="underline underline-offset-4">Upload a video directly</Link> in your browser
+              <Link to="/platform/keys" className="underline underline-offset-4">Create an upload API key</Link>
             </li>
             <li>
               <span className="mr-3 font-mono text-neutral-600">02</span>
-              Or <Link to="/keys" className="underline underline-offset-4">create an API key</Link> for your own backend
+              Copy the <code className="font-mono text-white">.env</code> block
             </li>
-            <li><span className="mr-3 font-mono text-neutral-600">03</span>Sign upload URLs with the SDK</li>
+            <li>
+              <span className="mr-3 font-mono text-neutral-600">03</span>
+              Paste it into <Link to="/client" className="underline underline-offset-4">Your Backend (Client App)</Link> and upload
+            </li>
             <li>
               <span className="mr-3 font-mono text-neutral-600">04</span>
-              Watch your uploads on the <Link to="/videos" className="underline underline-offset-4">Videos</Link> page
+              Watch your uploads on the <Link to="/platform/videos" className="underline underline-offset-4">Videos</Link> page
             </li>
           </ol>
         </Card>
