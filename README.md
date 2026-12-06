@@ -1,6 +1,6 @@
-# Cloud Video Storage Platform
+# StreamVault — Cloud Video Storage Platform
 
-Distributed cloud video storage & adaptive HLS streaming platform (9 storage nodes across 3 zones, 3-copy replication for uploads/playlists, 5+4 Reed-Solomon erasure coding for HLS segments, self-healing repair & bit-rot scrubber) with a unified Cloudinary-style React dashboard.
+Distributed cloud video storage & adaptive HLS streaming platform (9 storage nodes across 3 zones, 3-copy replication for uploads/playlists, 5+4 Reed-Solomon erasure coding for HLS segments, self-healing repair & bit-rot scrubber) with a unified dual-dashboard React UI (**StreamVault Cloud** + **Your App Server**).
 
 ## Architecture
 

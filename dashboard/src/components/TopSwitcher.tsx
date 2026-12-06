@@ -16,13 +16,13 @@ export function TopSwitcher() {
 
         <nav className="flex flex-wrap items-center gap-1 border border-neutral-800 p-1">
           <NavLink to="/" end className={linkClass}>
-            Home
+            Guide
           </NavLink>
           <NavLink to="/platform" className={linkClass}>
-            Our Backend
+            StreamVault Cloud
           </NavLink>
           <NavLink to="/client" className={linkClass}>
-            Your Backend
+            Your App Server
           </NavLink>
         </nav>
       </div>

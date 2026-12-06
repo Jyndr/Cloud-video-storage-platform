@@ -8,8 +8,8 @@ import { Player } from '../components/Player';
 
 const PARALLEL = 3;
 const RETRIES = 3;
-const UPLOAD_STORAGE_KEY = 'ourcloud.client.upload';
-const ENV_STORAGE_KEY = 'ourcloud.client.env';
+const UPLOAD_STORAGE_KEY = 'streamvault.client.upload';
+const ENV_STORAGE_KEY = 'streamvault.client.env';
 
 type ClientEnv = { cloudName: string; apiKey: string; apiSecret: string };
 type ChunkState = 'idle' | 'sending' | 'done' | 'failed';
@@ -88,7 +88,7 @@ export function ClientApp() {
   const [upload, setUpload] = useState<ActiveUpload | null>(null);
   const [chunks, setChunks] = useState<ChunkState[]>([]);
   const [logs, setLogs] = useState<string[]>([
-    '1. Need API keys? Open Our Backend, log in, and create an upload key.',
+    '1. Need API keys? Open StreamVault Cloud, log in, and create an upload key.',
     '2. Paste CLOUD_NAME, API_KEY, and API_SECRET on the left.',
     '3. Choose a video file and click Upload.',
   ]);
@@ -267,7 +267,7 @@ export function ClientApp() {
     setVideoStatus('UPLOADING');
 
     const publicId = newPublicId();
-    setLogs([`1. Your Backend signs upload URL for ${publicId} (${formatBytes(targetFile.size)}) using HMAC-SHA256…`]);
+    setLogs([`1. Your App Server signs upload URL for ${publicId} (${formatBytes(targetFile.size)}) using HMAC-SHA256…`]);
 
     try {
       const signedUrl = await createSignedUploadUrl({
@@ -347,11 +347,11 @@ export function ClientApp() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
       <PageHeader
-        title="Your Backend"
-        description="Upload a video from your server to Our Backend using your API credentials, then play it below."
+        title="Your App Server"
+        description="Upload a video from your own server to StreamVault Cloud using your API credentials, then play it below."
         action={
           <Link to="/platform/keys">
-            <Button variant="outline">Get API Key in Our Backend →</Button>
+            <Button variant="outline">Get API Key in StreamVault Cloud →</Button>
           </Link>
         }
       />
@@ -363,7 +363,7 @@ export function ClientApp() {
           <p className="mt-1 text-neutral-300">
             Go to{' '}
             <Link to="/platform/keys" className="text-white underline underline-offset-4">
-              Our Backend → API Keys
+              StreamVault Cloud → API Keys
             </Link>
             , log in, and generate an <code className="font-mono text-white">upload</code> key.
           </p>
@@ -380,7 +380,7 @@ export function ClientApp() {
           <p className="mt-1 text-neutral-300">
             Upload your video, wait for it to become ready, and play it here or in{' '}
             <Link to="/platform/videos" className="text-white underline underline-offset-4">
-              Our Backend → Videos
+              StreamVault Cloud → Videos
             </Link>
             .
           </p>
@@ -405,11 +405,11 @@ export function ClientApp() {
             )}
           </div>
           <p className="mt-2 text-xs text-neutral-500">
-            Our Backend URL: <code className="font-mono text-neutral-300">{gatewayBase()}</code>
+            StreamVault Cloud URL: <code className="font-mono text-neutral-300">{gatewayBase()}</code>
           </p>
 
           <label className="mt-5 block">
-            <span className="text-xs uppercase tracking-widest text-neutral-500">Paste .env from Our Backend</span>
+            <span className="text-xs uppercase tracking-widest text-neutral-500">Paste .env from StreamVault Cloud</span>
             <textarea
               rows={3}
               value={envPaste}
@@ -438,7 +438,7 @@ export function ClientApp() {
               placeholder="sk_..."
               value={env.apiSecret}
               onChange={(e) => setEnv({ ...env, apiSecret: e.target.value })}
-              hint="Used by your server to sign the upload request before sending the file to Our Backend."
+              hint="Used by your server to sign the upload request before sending the file to StreamVault Cloud."
             />
           </div>
         </Card>
@@ -556,7 +556,7 @@ export function ClientApp() {
               ))}
               <CopyButton text={publicPlayUrl(activeWatch.cloud, activeWatch.id, 'master.m3u8')} />
               <Link to="/platform/videos">
-                <Button variant="outline">See in Our Backend →</Button>
+                <Button variant="outline">See in StreamVault Cloud →</Button>
               </Link>
             </div>
           )}
@@ -573,7 +573,7 @@ export function ClientApp() {
         >
           <Input
             label="Cloud name"
-            placeholder="ourcloud-demo"
+            placeholder="your-cloud"
             value={watchCloud}
             onChange={(e) => setWatchCloud(e.target.value)}
           />

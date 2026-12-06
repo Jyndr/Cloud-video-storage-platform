@@ -31,7 +31,7 @@ COPY maintenance ./maintenance
 
 ENV NODE_ENV=production
 ENV PORT=10000
-ENV STORAGE_ROOT=/tmp/ourcloud-data
+ENV STORAGE_ROOT=/tmp/streamvault-data
 
 EXPOSE 10000
 

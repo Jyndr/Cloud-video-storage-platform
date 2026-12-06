@@ -6,7 +6,7 @@ import type { VideoStatus } from '../api';
 export function Logo() {
   return (
     <div className="font-mono text-lg font-bold tracking-tight">
-      ourcloud<span className="animate-pulse text-neutral-600">_</span>
+      streamvault<span className="animate-pulse text-neutral-600">_</span>
     </div>
   );
 }

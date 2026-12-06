@@ -39,7 +39,7 @@ export function Videos() {
           <div className="flex items-center gap-3">
             <Button variant="outline" onClick={load}>Refresh</Button>
             <Link to="/client">
-              <Button>Upload via Your Backend →</Button>
+              <Button>Upload via Your App Server →</Button>
             </Link>
           </div>
         }
@@ -50,13 +50,13 @@ export function Videos() {
       {videos?.length === 0 && (
         <div className="border border-dashed border-neutral-800 p-16 text-center">
           <p className="text-lg">No videos yet</p>
-          <p className="mt-2 text-sm text-neutral-500">Create an upload key on API Keys, then upload from Your Backend.</p>
+          <p className="mt-2 text-sm text-neutral-500">Create an upload key on API Keys, then upload from Your App Server.</p>
           <div className="mt-6 flex justify-center gap-3">
             <Link to="/platform/keys">
               <Button variant="outline">Create API Key</Button>
             </Link>
             <Link to="/client">
-              <Button>Open Your Backend →</Button>
+              <Button>Open Your App Server →</Button>
             </Link>
           </div>
         </div>

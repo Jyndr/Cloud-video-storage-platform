@@ -121,7 +121,7 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
             </li>
             <li>
               <span className="mr-3 font-mono text-neutral-600">03</span>
-              Paste it into <Link to="/client" className="underline underline-offset-4">Your Backend</Link> and upload a video
+              Paste it into <Link to="/client" className="underline underline-offset-4">Your App Server</Link> and upload a video
             </li>
             <li>
               <span className="mr-3 font-mono text-neutral-600">04</span>

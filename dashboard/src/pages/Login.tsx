@@ -25,7 +25,7 @@ export function Login() {
   }
 
   return (
-    <AuthShell title="Log in to Our Backend">
+    <AuthShell title="Log in to StreamVault Cloud">
       <form onSubmit={submit} className="space-y-6">
         <Input label="Email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
         <Input label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />

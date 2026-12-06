@@ -53,7 +53,7 @@ export class ApiError extends Error {
 }
 
 // ---------- The login session, saved in the browser ----------
-const SESSION_KEY = 'ourcloud.session';
+const SESSION_KEY = 'streamvault.session';
 
 export function loadSession(): Session | null {
   try {
