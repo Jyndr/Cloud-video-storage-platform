@@ -38,6 +38,9 @@ export function Videos() {
         action={
           <div className="flex items-center gap-3">
             <Button variant="outline" onClick={load}>Refresh</Button>
+            <Link to="/platform/engine">
+              <Button variant="outline">Storage Engine →</Button>
+            </Link>
             <Link to="/client">
               <Button>Upload via Your App Server →</Button>
             </Link>

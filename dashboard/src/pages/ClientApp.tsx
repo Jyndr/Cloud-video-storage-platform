@@ -87,6 +87,7 @@ export function ClientApp() {
   const [env, setEnv] = useState<ClientEnv>(loadEnv);
   const [envPaste, setEnvPaste] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [loadingSample, setLoadingSample] = useState(false);
   const [upload, setUpload] = useState<ActiveUpload | null>(null);
   const [chunks, setChunks] = useState<ChunkState[]>([]);
   const [logs, setLogs] = useState<string[]>([
@@ -160,6 +161,22 @@ export function ClientApp() {
     setFile(picked);
     fileRef.current = picked;
     setError('');
+  }
+
+  async function loadSampleVideo() {
+    setError('');
+    setLoadingSample(true);
+    try {
+      const res = await fetch('/sample-video.mp4');
+      if (!res.ok) throw new Error('Could not load sample video');
+      const blob = await res.blob();
+      const sampleFile = new File([blob], 'big-buck-bunny-720p.mp4', { type: 'video/mp4' });
+      onPickFile(sampleFile);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoadingSample(false);
+    }
   }
 
   async function uploadSingleChunk(meta: ActiveUpload, targetFile: File, n: number, signal: AbortSignal) {
@@ -478,9 +495,18 @@ export function ClientApp() {
                 {file ? file.name : 'Drop a video file here or click to browse'}
               </p>
               <p className="mt-2 font-mono text-xs text-neutral-500">
-                {file ? `${formatBytes(file.size)} · 10 MB chunks with SHA-256` : 'MP4, MOV, WebM, MKV · up to 2 GB'}
+                {file
+                  ? `${formatBytes(file.size)} · chunked upload with SHA-256`
+                  : 'MP4, MOV, WebM, MKV · recommended 5–30 MB for fast transcoding'}
               </p>
             </label>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-neutral-500">No video handy?</span>
+            <Button type="button" variant="ghost" disabled={loadingSample || phase === 'uploading'} onClick={loadSampleVideo} className="px-2 py-1 text-xs underline underline-offset-4">
+              {loadingSample ? 'Loading sample…' : 'Use built-in 720p sample video (4.8 MB)'}
+            </Button>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">

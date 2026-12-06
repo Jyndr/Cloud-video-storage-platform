@@ -16,7 +16,7 @@ services:
       - key: INTERNAL_TOKEN
         generateValue: true
       - key: CHUNK_SIZE_MB
-        value: "10"
+        value: "1"
       - key: PART_SCHEME
         value: ec
       - key: CORS_ORIGIN
