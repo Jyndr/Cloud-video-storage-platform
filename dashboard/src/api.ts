@@ -52,12 +52,20 @@ export class ApiError extends Error {
   }
 }
 
-// ---------- The login session, saved in the browser ----------
+// ---------- The login session, saved for the current browser tab ----------
 const SESSION_KEY = 'streamvault.session';
+
+// Clear any legacy persistent sessions so fresh visits always start at Login
+try {
+  localStorage.removeItem('ourcloud.session');
+  localStorage.removeItem('streamvault.session');
+} catch {
+  /* ignore */
+}
 
 export function loadSession(): Session | null {
   try {
-    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null') as Session | null;
+    const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null') as Session | null;
     if (session && new Date(session.expiresAt) > new Date()) return session; // still valid
   } catch {
     /* broken value: treat as logged out */
@@ -66,8 +74,8 @@ export function loadSession(): Session | null {
 }
 
 export function saveSession(session: Session | null) {
-  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  else localStorage.removeItem(SESSION_KEY);
+  if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  else sessionStorage.removeItem(SESSION_KEY);
 }
 
 // Called when the Gateway says 401 (token expired, or "logged out everywhere")

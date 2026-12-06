@@ -17,7 +17,9 @@ type ActiveUpload = UploadStartResponse & { fileName: string; fileSize: number }
 
 function loadEnv(): ClientEnv {
   try {
-    const parsed = JSON.parse(localStorage.getItem(ENV_STORAGE_KEY) || 'null') as Partial<ClientEnv> | null;
+    localStorage.removeItem('ourcloud.client.env');
+    localStorage.removeItem('streamvault.client.env');
+    const parsed = JSON.parse(sessionStorage.getItem(ENV_STORAGE_KEY) || 'null') as Partial<ClientEnv> | null;
     if (parsed) {
       return {
         cloudName: parsed.cloudName || '',
@@ -109,7 +111,7 @@ export function ClientApp() {
   const appendLog = (line: string) => setLogs((prev) => [...prev.slice(-80), line]);
 
   useEffect(() => {
-    localStorage.setItem(ENV_STORAGE_KEY, JSON.stringify(env));
+    sessionStorage.setItem(ENV_STORAGE_KEY, JSON.stringify(env));
   }, [env]);
 
   useEffect(() => {
@@ -151,7 +153,7 @@ export function ClientApp() {
   function clearCredentials() {
     setEnv({ cloudName: '', apiKey: '', apiSecret: '' });
     setEnvPaste('');
-    localStorage.removeItem(ENV_STORAGE_KEY);
+    sessionStorage.removeItem(ENV_STORAGE_KEY);
   }
 
   function onPickFile(picked: File | null) {
@@ -421,19 +423,25 @@ export function ClientApp() {
           <div className="mt-5 space-y-4">
             <Input
               label="CLOUD_NAME"
+              name="sv_cloud_name"
+              autoComplete="off"
               placeholder="your-cloud"
               value={env.cloudName}
               onChange={(e) => setEnv({ ...env, cloudName: e.target.value })}
             />
             <Input
               label="API_KEY"
+              name="sv_api_key"
+              autoComplete="off"
               placeholder="ak_..."
               value={env.apiKey}
               onChange={(e) => setEnv({ ...env, apiKey: e.target.value })}
             />
             <Input
               label="API_SECRET"
+              name="sv_api_secret"
               type="password"
+              autoComplete="new-password"
               placeholder="sk_..."
               value={env.apiSecret}
               onChange={(e) => setEnv({ ...env, apiSecret: e.target.value })}

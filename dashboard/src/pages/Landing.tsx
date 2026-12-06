@@ -9,7 +9,7 @@ export function Landing() {
     <div className="mx-auto max-w-5xl px-6 py-14">
       <div className="border-b border-neutral-800 pb-8">
         <h1 className="text-4xl font-semibold tracking-tight">
-          StreamVault: Cloud Video Storage &amp; Streaming
+          Cloud Video Storage &amp; Streaming
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-neutral-400">
           Explore both sides of the platform: <strong className="text-white">StreamVault Cloud</strong> (Cloudinary-style

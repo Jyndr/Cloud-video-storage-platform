@@ -1,6 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth';
-import { Logo } from './ui';
 
 const links = [
   { to: '/platform', label: 'Overview', end: true },
@@ -14,9 +13,9 @@ export function Layout() {
   return (
     <div className="flex min-h-[calc(100vh-53px)]">
       <aside className="sticky top-[53px] flex h-[calc(100vh-53px)] w-60 shrink-0 flex-col border-r border-neutral-800 p-6">
-        <Logo />
+        <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Cloud Console</p>
 
-        <nav className="mt-12 space-y-1">
+        <nav className="mt-6 space-y-1">
           {links.map((link) => (
             <NavLink
               key={link.to}

@@ -46,7 +46,7 @@ export function Signup() {
         <Input
           label="Cloud name"
           required
-          placeholder="aman-app"
+          placeholder="my-video-cloud"
           value={cloudName}
           onChange={(e) => setCloudName(e.target.value.toLowerCase())}
           hint={

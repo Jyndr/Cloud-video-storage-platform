@@ -131,7 +131,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
   return (
     <div className="grid min-h-[calc(100vh-53px)] lg:grid-cols-2">
       <div className="hidden flex-col justify-between border-r border-neutral-800 p-12 lg:flex">
-        <Logo />
+        <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Cloud Storage Console</p>
         <div>
           <p className="text-5xl font-semibold leading-tight tracking-tight">
             Upload once.
@@ -146,9 +146,6 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       </div>
       <div className="flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
-          <div className="mb-10 lg:hidden">
-            <Logo />
-          </div>
           <h1 className="mb-8 text-2xl font-semibold tracking-tight">{title}</h1>
           {children}
         </div>
