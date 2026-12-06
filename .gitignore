@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep secrets out of git)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Storage node & worker runtime/test artifacts
+storage-node/data/
+storage-node/test.bin
+processing-worker/work/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
