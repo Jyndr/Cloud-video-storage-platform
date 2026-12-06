@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import Hls from 'hls.js';
 
 // Plays an HLS master playlist: hls.js on Chrome/Firefox/Edge, native on Safari
-export function Player({ src }: { src: string }) {
+export function Player({ src, autoPlay = true }: { src: string; autoPlay?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -20,5 +20,5 @@ export function Player({ src }: { src: string }) {
     return () => hls?.destroy();
   }, [src]);
 
-  return <video ref={videoRef} controls autoPlay className="aspect-video w-full bg-black" />;
+  return <video ref={videoRef} controls autoPlay={autoPlay} className="aspect-video w-full bg-black" />;
 }

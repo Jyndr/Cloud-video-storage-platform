@@ -54,8 +54,7 @@ export function Landing() {
             <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Cloud Storage Platform</p>
             <h2 className="mt-3 text-2xl font-semibold">StreamVault Cloud</h2>
             <p className="mt-2 text-sm text-neutral-400">
-              Like Cloudinary for video. Create your cloud account, generate API keys, inspect the 9 storage nodes, and
-              manage uploaded videos.
+              Like Cloudinary for video. Create your cloud account, generate API keys, and manage uploaded videos.
             </p>
           </div>
           <div className="mt-8">

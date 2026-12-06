@@ -210,8 +210,7 @@ export function ClientApp() {
         setPhase('ready');
         setWatchCloud(meta.cloudName);
         setWatchId(meta.publicId);
-        setActiveWatch({ cloud: meta.cloudName, id: meta.publicId });
-        appendLog(`Ready! Qualities: ${(status.renditions || []).join(', ')}`);
+        appendLog(`Ready! Qualities: ${(status.renditions || []).join(', ')}. Click "Play Video" below to watch.`);
         return;
       }
       if (status.status === 'FAILED') {
@@ -538,23 +537,31 @@ export function ClientApp() {
         </Card>
       </div>
 
-      {/* Watch Player (auto-populated when upload becomes READY, or play any ID) */}
+      {/* Watch Player (user chooses when to play) */}
       <Card className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-neutral-500">Stream Player (HLS Adaptive Bitrate)</p>
+            <p className="text-xs uppercase tracking-widest text-neutral-500">Play Video</p>
             <p className="mt-1 text-sm text-neutral-400">
-              Plays any ready video directly from the Gateway&apos;s public <code className="font-mono">/play</code> route.
+              {phase === 'ready' && watchId
+                ? `Video ${watchId} is ready. Click Play Video below to watch it.`
+                : 'Enter a Cloud name and Public ID (or upload a video above) and click Play Video.'}
             </p>
           </div>
-          {activeWatch && (
+          {(activeWatch || (phase === 'ready' && watchId)) && (
             <div className="flex items-center gap-3">
               {renditions.map((r) => (
                 <span key={r} className="border border-neutral-800 px-2 py-0.5 font-mono text-xs text-neutral-300">
                   {r}
                 </span>
               ))}
-              <CopyButton text={publicPlayUrl(activeWatch.cloud, activeWatch.id, 'master.m3u8')} />
+              <CopyButton
+                text={publicPlayUrl(
+                  activeWatch ? activeWatch.cloud : watchCloud,
+                  activeWatch ? activeWatch.id : watchId,
+                  'master.m3u8',
+                )}
+              />
               <Link to="/platform/videos">
                 <Button variant="outline">See in StreamVault Cloud →</Button>
               </Link>
@@ -592,7 +599,7 @@ export function ClientApp() {
 
         {activeWatch && (
           <div className="mt-6 border border-neutral-800">
-            <Player src={playUrl(activeWatch.cloud, activeWatch.id, 'master.m3u8')} />
+            <Player src={playUrl(activeWatch.cloud, activeWatch.id, 'master.m3u8')} autoPlay={false} />
           </div>
         )}
       </Card>
