@@ -46,17 +46,17 @@ export function Input({ label, hint, ...props }: InputProps) {
 
 // ---------- Layout pieces ----------
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`border border-neutral-800 p-6 ${className}`}>{children}</div>;
+  return <div className={`min-w-0 border border-neutral-800 p-4 sm:p-6 ${className}`}>{children}</div>;
 }
 
 export function PageHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="mb-10 flex items-end justify-between gap-6 border-b border-neutral-800 pb-6">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+    <div className="mb-6 flex flex-col gap-4 border-b border-neutral-800 pb-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between sm:pb-6">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         {description && <p className="mt-2 text-sm text-neutral-500">{description}</p>}
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

@@ -377,7 +377,7 @@ export function ClientApp() {
   const canResume = phase === 'paused' || (!upload && Boolean(savedUpload));
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
       <PageHeader
         title="Your App Server"
         description="Upload a video from your own server to StreamVault Cloud using your API credentials, then play it below."
@@ -436,7 +436,7 @@ export function ClientApp() {
               </button>
             )}
           </div>
-          <p className="mt-2 text-xs text-neutral-500">
+          <p className="mt-2 break-all text-xs text-neutral-500">
             StreamVault Cloud URL: <code className="font-mono text-neutral-300">{gatewayBase()}</code>
           </p>
 

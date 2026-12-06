@@ -129,9 +129,9 @@ export function StorageEngine() {
 
   return (
     <>
-      <div className="mb-8 flex items-end justify-between gap-6 border-b border-neutral-800 pb-6">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Storage Engine</h1>
+      <div className="mb-8 flex flex-col gap-4 border-b border-neutral-800 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Storage Engine</h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-neutral-400">
             Your video is split into small{' '}
             <WikiLink href="https://en.wikipedia.org/wiki/Chunking_(computing)">chunks</WikiLink> and stored across 9
@@ -242,7 +242,7 @@ export function StorageEngine() {
                   setSelectedVideo(e.target.value);
                   setShowPlayer(false);
                 }}
-                className="border border-neutral-800 bg-black px-3 py-2 font-mono text-xs text-white outline-none focus:border-white"
+                className="w-full max-w-full border border-neutral-800 bg-black px-3 py-2 font-mono text-xs text-white outline-none focus:border-white sm:w-auto"
               >
                 {videos.map((v) => (
                   <option key={v.publicId} value={v.publicId}>

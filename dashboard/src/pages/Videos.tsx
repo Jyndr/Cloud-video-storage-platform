@@ -36,7 +36,7 @@ export function Videos() {
         title="Videos"
         description="Everything uploaded to your cloud. Updates by itself while videos are processing."
         action={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button variant="outline" onClick={load}>Refresh</Button>
             <Link to="/client">
               <Button>Upload via Your App Server →</Button>
@@ -48,10 +48,10 @@ export function Videos() {
 
       {videos === null && <p className="text-sm text-neutral-500">Loading…</p>}
       {videos?.length === 0 && (
-        <div className="border border-dashed border-neutral-800 p-16 text-center">
+        <div className="border border-dashed border-neutral-800 p-8 text-center sm:p-16">
           <p className="text-lg">No videos yet</p>
           <p className="mt-2 text-sm text-neutral-500">Create an upload key on API Keys, then upload from Your App Server.</p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link to="/platform/keys">
               <Button variant="outline">Create API Key</Button>
             </Link>
@@ -66,12 +66,12 @@ export function Videos() {
         {videos?.map((v) => {
           const ready = v.status === 'READY';
           return (
-            <div key={v.publicId} className="flex items-center gap-6 bg-black p-4">
+            <div key={v.publicId} className="flex flex-col gap-4 bg-black p-4 sm:flex-row sm:items-center sm:gap-6">
               {/* Thumbnail (only exists once READY) */}
               <button
                 disabled={!ready}
                 onClick={() => setPlaying(v)}
-                className="group relative aspect-video w-40 shrink-0 overflow-hidden border border-neutral-800 bg-neutral-950"
+                className="group relative aspect-video w-full shrink-0 overflow-hidden border border-neutral-800 bg-neutral-950 sm:w-40"
               >
                 {ready ? (
                   <>
@@ -122,7 +122,7 @@ export function Videos() {
 
       {/* Player overlay */}
       {playing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-8" onClick={() => setPlaying(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-3 sm:p-8" onClick={() => setPlaying(null)}>
           <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <code className="font-mono text-sm">{playing.publicId}</code>

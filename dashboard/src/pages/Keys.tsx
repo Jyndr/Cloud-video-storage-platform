@@ -102,7 +102,7 @@ export function Keys() {
 
       {/* List */}
       <div className="mt-10 border border-neutral-800">
-        <div className="grid grid-cols-[1fr_90px_90px_120px_80px] gap-4 border-b border-neutral-800 px-5 py-3 text-xs uppercase tracking-widest text-neutral-500">
+        <div className="hidden grid-cols-[1fr_90px_90px_120px_80px] gap-4 border-b border-neutral-800 px-5 py-3 text-xs uppercase tracking-widest text-neutral-500 md:grid">
           <span>Key</span>
           <span>Role</span>
           <span>Status</span>
@@ -115,7 +115,7 @@ export function Keys() {
           return (
             <div
               key={k.apiKey}
-              className={`grid grid-cols-[1fr_90px_90px_120px_80px] items-center gap-4 border-b border-neutral-900 px-5 py-4 text-sm last:border-b-0 ${
+              className={`flex flex-col gap-3 border-b border-neutral-900 px-4 py-4 text-sm last:border-b-0 md:grid md:grid-cols-[1fr_90px_90px_120px_80px] md:items-center md:gap-4 md:px-5 ${
                 revoked ? 'text-neutral-600' : ''
               }`}
             >
@@ -126,16 +126,24 @@ export function Keys() {
                 </div>
                 <p className="mt-1 text-xs text-neutral-600">Created {formatDate(k.createdAt)}</p>
               </div>
-              <span className="font-mono">{k.role}</span>
-              <span className="font-mono">{k.status}</span>
-              <span className="text-neutral-400">{timeAgo(k.lastUsedAt)}</span>
-              <span className="text-right">
-                {!revoked && (
-                  <button onClick={() => revoke(k.apiKey)} className="text-xs uppercase tracking-widest text-neutral-500 hover:text-white">
-                    Revoke
-                  </button>
-                )}
-              </span>
+              <div className="flex flex-wrap items-center justify-between gap-3 md:contents">
+                <span className="font-mono text-xs md:text-sm">
+                  <span className="text-neutral-500 md:hidden">Role: </span>
+                  {k.role}
+                </span>
+                <span className="font-mono text-xs md:text-sm">
+                  <span className="text-neutral-500 md:hidden">Status: </span>
+                  {k.status}
+                </span>
+                <span className="text-xs text-neutral-400 md:text-sm">{timeAgo(k.lastUsedAt)}</span>
+                <span className="text-right">
+                  {!revoked && (
+                    <button onClick={() => revoke(k.apiKey)} className="text-xs uppercase tracking-widest text-neutral-500 hover:text-white">
+                      Revoke
+                    </button>
+                  )}
+                </span>
+              </div>
             </div>
           );
         })}

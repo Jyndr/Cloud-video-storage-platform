@@ -6,9 +6,9 @@ export function Landing() {
   const { session } = useAuth();
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-14">
-      <div className="border-b border-neutral-800 pb-8">
-        <h1 className="text-4xl font-semibold tracking-tight">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-14">
+      <div className="border-b border-neutral-800 pb-6 sm:pb-8">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Cloud Video Storage &amp; Streaming
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-neutral-400">
@@ -49,7 +49,7 @@ export function Landing() {
 
       {/* Two options */}
       <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <Card className="flex flex-col justify-between p-8">
+        <Card className="flex flex-col justify-between p-5 sm:p-8">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Cloud Storage Platform</p>
             <h2 className="mt-3 text-2xl font-semibold">StreamVault Cloud</h2>
@@ -68,7 +68,7 @@ export function Landing() {
           </div>
         </Card>
 
-        <Card className="flex flex-col justify-between p-8">
+        <Card className="flex flex-col justify-between p-5 sm:p-8">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Customer Server + Uploader</p>
             <h2 className="mt-3 text-2xl font-semibold">Your App Server</h2>

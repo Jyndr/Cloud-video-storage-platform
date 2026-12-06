@@ -12,8 +12,39 @@ export function Layout() {
   const { session, logout } = useAuth();
 
   return (
-    <div className="flex min-h-[calc(100vh-53px)]">
-      <aside className="sticky top-[53px] flex h-[calc(100vh-53px)] w-60 shrink-0 flex-col border-r border-neutral-800 p-6">
+    <div className="flex min-h-[calc(100vh-53px)] flex-col md:flex-row">
+      {/* Mobile sub-navigation bar */}
+      <div className="border-b border-neutral-800 bg-neutral-950 px-4 py-3 md:hidden">
+        <div className="mb-2.5 flex items-center justify-between text-xs">
+          <span className="truncate font-mono text-neutral-400">
+            Cloud: <strong className="text-white">{session?.cloudName}</strong>
+          </span>
+          <button onClick={logout} className="text-neutral-400 transition hover:text-white">
+            Log out →
+          </button>
+        </div>
+        <nav className="flex flex-wrap gap-1.5">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={({ isActive }) =>
+                `border px-2.5 py-1.5 text-xs transition ${
+                  isActive
+                    ? 'border-white bg-white text-black'
+                    : 'border-neutral-800 text-neutral-400 hover:text-white'
+                }`
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+
+      {/* Desktop sidebar */}
+      <aside className="sticky top-[53px] hidden h-[calc(100vh-53px)] w-60 shrink-0 flex-col border-r border-neutral-800 p-6 md:flex">
         <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Cloud Console</p>
 
         <nav className="mt-6 space-y-1">
@@ -40,7 +71,7 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="flex-1 px-10 py-12">
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:px-10 md:py-12">
         <div className="mx-auto max-w-5xl">
           <Outlet />
         </div>

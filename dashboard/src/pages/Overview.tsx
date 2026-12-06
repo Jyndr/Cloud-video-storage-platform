@@ -64,9 +64,9 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
       {/* Stats */}
       <div className="grid grid-cols-2 border-l border-t border-neutral-800 md:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="border-b border-r border-neutral-800 p-6">
+          <div key={s.label} className="border-b border-r border-neutral-800 p-4 sm:p-6">
             <p className="text-xs uppercase tracking-widest text-neutral-500">{s.label}</p>
-            <p className="mt-3 font-mono text-4xl">{s.value}</p>
+            <p className="mt-2 font-mono text-3xl sm:mt-3 sm:text-4xl">{s.value}</p>
           </div>
         ))}
       </div>
@@ -109,12 +109,12 @@ API_SECRET=sk_...   # shown only once, when you create the key`;
       </div>
 
       {/* Danger zone */}
-      <div className="mt-16 flex items-center justify-between border border-dashed border-neutral-700 p-6">
+      <div className="mt-10 flex flex-col gap-4 border border-dashed border-neutral-700 p-4 sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
           <p className="font-medium">Log out everywhere</p>
           <p className="mt-1 text-sm text-neutral-500">Ends every login session on every device. Your API keys are not affected.</p>
         </div>
-        <Button variant="outline" onClick={onLogoutEverywhere}>
+        <Button variant="outline" onClick={onLogoutEverywhere} className="shrink-0">
           Log out everywhere
         </Button>
       </div>
