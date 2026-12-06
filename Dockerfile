@@ -32,6 +32,9 @@ COPY maintenance ./maintenance
 ENV NODE_ENV=production
 ENV PORT=10000
 ENV STORAGE_ROOT=/tmp/streamvault-data
+ENV NODE_OPTIONS="--max-old-space-size=192"
+ENV FFMPEG_PRESET=ultrafast
+ENV FFMPEG_THREADS=1
 
 EXPOSE 10000
 

@@ -19,5 +19,9 @@ services:
         value: "1"
       - key: PART_SCHEME
         value: ec
+      - key: FFMPEG_PRESET
+        value: ultrafast
+      - key: FFMPEG_THREADS
+        value: "1"
       - key: CORS_ORIGIN
         value: "*"

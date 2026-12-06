@@ -8,7 +8,10 @@ export const zoneOf = (nodeId) => NODES.find((n) => n.id === nodeId)?.zone;
 // Everything a service needs to talk to the storage nodes.
 // redis: a connected node-redis client (heartbeats live there)
 export function createCluster({ redis, internalToken }) {
-  const nodeUrl = (nodeId) => NODES.find((n) => n.id === nodeId).url;
+  const nodeUrl = (nodeId) => {
+    const raw = NODES.find((n) => n.id === nodeId).url;
+    return process.env.STORAGE_HOST ? raw.replace('localhost', process.env.STORAGE_HOST) : raw;
+  };
 
   // key like "aman-app/vid_1/hls/720p/part_0" → http://localhost:7004/pieces/aman-app/vid_1/hls/720p/part_0
   const pieceUrl = (nodeId, key) => `${nodeUrl(nodeId)}/pieces/${key.split('/').map(encodeURIComponent).join('/')}`;
@@ -45,7 +48,7 @@ export function createCluster({ redis, internalToken }) {
   async function getBuffer(nodeId, key, range) {
     const headers = { 'x-internal-token': internalToken };
     if (range) headers.range = `bytes=${range[0]}-${range[1]}`;
-    const response = await fetch(pieceUrl(nodeId, key), { headers, signal: AbortSignal.timeout(10000) });
+    const response = await fetch(pieceUrl(nodeId, key), { headers, signal: AbortSignal.timeout(30000) });
     if (!response.ok) throw new Error(`GET ${key} on ${nodeId}: ${response.status}`);
     return Buffer.from(await response.arrayBuffer());
   }

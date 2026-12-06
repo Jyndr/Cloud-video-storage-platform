@@ -214,31 +214,45 @@ export function ClientApp() {
   async function waitUntilReady(meta: ActiveUpload) {
     setPhase('processing');
     let last = '';
+    let failures = 0;
     while (!cancelledRef.current) {
-      const res = await fetch(`${API_BASE}/uploads/${meta.cloudName}/${meta.publicId}`, {
-        headers: { 'X-Upload-Token': meta.uploadToken },
-      });
-      const status = (await res.json()) as UploadStatusResponse;
-      setVideoStatus(status.status);
-      if (status.status !== last) {
-        appendLog(`Status: ${status.status}`);
-        last = status.status;
+      try {
+        const res = await fetch(`${API_BASE}/uploads/${meta.cloudName}/${meta.publicId}`, {
+          headers: { 'X-Upload-Token': meta.uploadToken },
+        });
+        if (!res.ok) throw new Error(`Status check failed (${res.status})`);
+        const status = (await res.json()) as UploadStatusResponse;
+        failures = 0;
+        setVideoStatus(status.status);
+        if (status.status !== last) {
+          appendLog(
+            status.status === 'PROCESSING'
+              ? 'Status: PROCESSING (transcoding HLS qualities — may take ~30s on free hosting)…'
+              : `Status: ${status.status}`,
+          );
+          last = status.status;
+        }
+        if (status.status === 'READY') {
+          setRenditions(status.renditions || []);
+          setPhase('ready');
+          setWatchCloud(meta.cloudName);
+          setWatchId(meta.publicId);
+          appendLog(`Ready! Qualities: ${(status.renditions || []).join(', ')}. Click "Play Video" below to watch.`);
+          return;
+        }
+        if (status.status === 'FAILED') {
+          setPhase('failed');
+          setError(status.error || 'Transcoding failed');
+          appendLog(`Processing failed: ${status.error || 'unknown error'}`);
+          return;
+        }
+      } catch (err) {
+        failures++;
+        if (failures === 1 || failures % 5 === 0) {
+          appendLog(`Waiting for server (${(err as Error).message}) — retrying…`);
+        }
       }
-      if (status.status === 'READY') {
-        setRenditions(status.renditions || []);
-        setPhase('ready');
-        setWatchCloud(meta.cloudName);
-        setWatchId(meta.publicId);
-        appendLog(`Ready! Qualities: ${(status.renditions || []).join(', ')}. Click "Play Video" below to watch.`);
-        return;
-      }
-      if (status.status === 'FAILED') {
-        setPhase('failed');
-        setError(status.error || 'Transcoding failed');
-        appendLog(`Processing failed: ${status.error || 'unknown error'}`);
-        return;
-      }
-      await new Promise((r) => setTimeout(r, 2000));
+      await new Promise((r) => setTimeout(r, 2500));
     }
   }
 

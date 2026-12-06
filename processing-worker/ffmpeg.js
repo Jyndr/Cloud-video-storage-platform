@@ -58,12 +58,14 @@ export function planRenditions(source) {
 // STEPS 3 + 4 in one ffmpeg run: decode → resize → encode (keyframe every 2 s) → cut 4 s segments
 export async function encodeRendition(inputPath, outputDir, quality, source) {
   const keyframeEvery = Math.round(source.fps * 2);   // frames in 2 seconds
+  const preset = process.env.FFMPEG_PRESET || 'ultrafast';
+  const threads = process.env.FFMPEG_THREADS || '1';
 
   const args = [
-    '-y', '-i', inputPath,
+    '-y', '-threads', threads, '-i', inputPath,
     // --- video: resize + compress ---
     '-vf', `scale=-2:${quality.height}`,                // keep aspect ratio, width divisible by 2
-    '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'main', '-pix_fmt', 'yuv420p',
+    '-c:v', 'libx264', '-preset', preset, '-threads', threads, '-profile:v', 'main', '-pix_fmt', 'yuv420p',
     '-b:v', `${quality.bitrate}k`, '-maxrate', `${quality.maxrate}k`, '-bufsize', `${quality.maxrate * 2}k`,
     // --- the same keyframe rule for every quality, so segments line up ---
     '-g', String(keyframeEvery), '-keyint_min', String(keyframeEvery), '-sc_threshold', '0',
@@ -86,5 +88,5 @@ export async function encodeRendition(inputPath, outputDir, quality, source) {
 // A preview image, taken 1 second in (or halfway, for very short videos)
 export async function makeThumbnail(inputPath, outputPath, source) {
   const at = Math.min(1, source.duration / 2);
-  await run('ffmpeg', ['-y', '-ss', String(at), '-i', inputPath, '-frames:v', '1', '-vf', 'scale=-2:360', outputPath]);
+  await run('ffmpeg', ['-y', '-threads', '1', '-ss', String(at), '-i', inputPath, '-frames:v', '1', '-vf', 'scale=-2:360', outputPath]);
 }
