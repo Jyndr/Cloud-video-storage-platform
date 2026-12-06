@@ -7,7 +7,6 @@ type AuthValue = {
   session: Session | null;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, cloudName: string) => Promise<void>;
-  demoLogin: () => Promise<void>;
   logout: () => void;
   logoutEverywhere: () => Promise<void>;
 };
@@ -45,9 +44,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     signup: async (email, password, cloudName) => {
       start(await api<Session>('/accounts/signup', { method: 'POST', body: { email, password, cloudName } }));
-    },
-    demoLogin: async () => {
-      start(await api<Session>('/accounts/demo', { method: 'POST' }));
     },
     logout,
     logoutEverywhere: async () => {

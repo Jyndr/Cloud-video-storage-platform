@@ -50,7 +50,7 @@ export function Videos() {
       {videos?.length === 0 && (
         <div className="border border-dashed border-neutral-800 p-16 text-center">
           <p className="text-lg">No videos yet</p>
-          <p className="mt-2 text-sm text-neutral-500">Create an upload key on API Keys, then upload from Your Backend (Client App).</p>
+          <p className="mt-2 text-sm text-neutral-500">Create an upload key on API Keys, then upload from Your Backend.</p>
           <div className="mt-6 flex justify-center gap-3">
             <Link to="/platform/keys">
               <Button variant="outline">Create API Key</Button>

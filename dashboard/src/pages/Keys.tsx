@@ -70,7 +70,7 @@ export function Keys() {
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link to="/client">
-              <Button>Paste in Your Backend (Client App) →</Button>
+              <Button>Go to Your Backend &amp; Paste →</Button>
             </Link>
             <Button variant="outline" onClick={() => setCreated(null)}>
               I&apos;ve saved it

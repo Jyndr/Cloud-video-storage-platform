@@ -88,8 +88,9 @@ export function ClientApp() {
   const [upload, setUpload] = useState<ActiveUpload | null>(null);
   const [chunks, setChunks] = useState<ChunkState[]>([]);
   const [logs, setLogs] = useState<string[]>([
-    '1. Paste your CLOUD_NAME, API_KEY, and API_SECRET from Cloud Storage Platform → API Keys.',
-    '2. Choose a video file and click Upload.',
+    '1. Need API keys? Open Our Backend, log in, and create an upload key.',
+    '2. Paste CLOUD_NAME, API_KEY, and API_SECRET on the left.',
+    '3. Choose a video file and click Upload.',
   ]);
   const [error, setError] = useState('');
   const [phase, setPhase] = useState<'idle' | 'uploading' | 'paused' | 'processing' | 'ready' | 'failed'>('idle');
@@ -346,11 +347,11 @@ export function ClientApp() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-12">
       <PageHeader
-        title="Your Backend (Client App)"
-        description="Simulates a customer's server + browser uploading to ourcloud_ using an API key and HMAC-SHA256 signed URLs."
+        title="Your Backend"
+        description="Upload a video from your server to Our Backend using your API credentials, then play it below."
         action={
           <Link to="/platform/keys">
-            <Button variant="outline">Get API Key in Cloud Platform →</Button>
+            <Button variant="outline">Get API Key in Our Backend →</Button>
           </Link>
         }
       />
@@ -362,23 +363,24 @@ export function ClientApp() {
           <p className="mt-1 text-neutral-300">
             Go to{' '}
             <Link to="/platform/keys" className="text-white underline underline-offset-4">
-              Cloud Storage Platform → API Keys
-            </Link>{' '}
-            and create an <code className="font-mono text-white">upload</code> key.
+              Our Backend → API Keys
+            </Link>
+            , log in, and generate an <code className="font-mono text-white">upload</code> key.
           </p>
         </div>
         <div>
           <span className="font-mono text-xs text-neutral-500">STEP 2</span>
           <p className="mt-1 text-neutral-300">
-            Paste the <code className="font-mono text-white">.env</code> block below into your simulated server config.
+            Copy the <code className="font-mono text-white">.env</code> block and paste it into{' '}
+            <strong className="text-white">Your Server Credentials</strong> below.
           </p>
         </div>
         <div>
           <span className="font-mono text-xs text-neutral-500">STEP 3</span>
           <p className="mt-1 text-neutral-300">
-            Upload a video, watch it transcode to HLS, then play it here or in{' '}
+            Upload your video, wait for it to become ready, and play it here or in{' '}
             <Link to="/platform/videos" className="text-white underline underline-offset-4">
-              Cloud Platform → Videos
+              Our Backend → Videos
             </Link>
             .
           </p>
@@ -388,10 +390,10 @@ export function ClientApp() {
       <ErrorText message={error} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        {/* Left: Simulated Server .env */}
+        {/* Left: Your Server Credentials */}
         <Card className="lg:col-span-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs uppercase tracking-widest text-neutral-500">Your Server .env</p>
+            <p className="text-xs uppercase tracking-widest text-neutral-500">Your Server Credentials (.env)</p>
             {credentialsReady && (
               <button
                 type="button"
@@ -403,11 +405,11 @@ export function ClientApp() {
             )}
           </div>
           <p className="mt-2 text-xs text-neutral-500">
-            Gateway URL: <code className="font-mono text-neutral-300">{gatewayBase()}</code>
+            Our Backend URL: <code className="font-mono text-neutral-300">{gatewayBase()}</code>
           </p>
 
           <label className="mt-5 block">
-            <span className="text-xs uppercase tracking-widest text-neutral-500">Quick-paste .env block</span>
+            <span className="text-xs uppercase tracking-widest text-neutral-500">Paste .env from Our Backend</span>
             <textarea
               rows={3}
               value={envPaste}
@@ -420,7 +422,7 @@ export function ClientApp() {
           <div className="mt-5 space-y-4">
             <Input
               label="CLOUD_NAME"
-              placeholder="aman-app"
+              placeholder="your-cloud"
               value={env.cloudName}
               onChange={(e) => setEnv({ ...env, cloudName: e.target.value })}
             />
@@ -436,7 +438,7 @@ export function ClientApp() {
               placeholder="sk_..."
               value={env.apiSecret}
               onChange={(e) => setEnv({ ...env, apiSecret: e.target.value })}
-              hint="In production this stays on your Node server (sdk/index.js) and signs upload URLs via HMAC-SHA256."
+              hint="Used by your server to sign the upload request before sending the file to Our Backend."
             />
           </div>
         </Card>
@@ -479,7 +481,7 @@ export function ClientApp() {
               disabled={!credentialsReady || !file || phase === 'uploading' || phase === 'processing'}
               onClick={startUpload}
             >
-              {phase === 'uploading' ? 'Uploading…' : phase === 'processing' ? 'Transcoding…' : 'Sign & Upload'}
+              {phase === 'uploading' ? 'Uploading…' : phase === 'processing' ? 'Processing…' : 'Upload Video'}
             </Button>
             <Button variant="outline" disabled={phase !== 'uploading'} onClick={pauseUpload}>
               Pause
@@ -554,7 +556,7 @@ export function ClientApp() {
               ))}
               <CopyButton text={publicPlayUrl(activeWatch.cloud, activeWatch.id, 'master.m3u8')} />
               <Link to="/platform/videos">
-                <Button variant="outline">View in Cloud Platform →</Button>
+                <Button variant="outline">See in Our Backend →</Button>
               </Link>
             </div>
           )}

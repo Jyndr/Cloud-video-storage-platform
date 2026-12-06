@@ -7,74 +7,61 @@ export function Landing() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-14">
-      <div className="border-b border-neutral-800 pb-10">
-        <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">
-          Interactive Distributed Systems Demo
-        </p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
-          Two sides of a cloud video platform.
+      <div className="border-b border-neutral-800 pb-8">
+        <h1 className="text-4xl font-semibold tracking-tight">
+          Upload videos from Your Backend to Our Backend.
         </h1>
-        <p className="mt-4 max-w-2xl text-base text-neutral-400">
-          Like Cloudinary for video — explore both the <span className="text-white">Cloud Storage Platform</span>{' '}
-          (where accounts, API keys, and 9 erasure-coded nodes live) and{' '}
-          <span className="text-white">Your Backend / Client App</span> (a customer server that signs upload URLs and
-          streams adaptive HLS).
+        <p className="mt-3 max-w-2xl text-sm text-neutral-400">
+          This project has two sides: <strong className="text-white">Our Backend</strong> (our cloud video storage
+          platform, like Cloudinary) and <strong className="text-white">Your Backend</strong> (your own app server
+          uploading and playing videos).
         </p>
       </div>
 
-      {/* How to test in 3 steps */}
-      <div className="mt-10 grid gap-4 border border-neutral-800 bg-neutral-950 p-6 md:grid-cols-3">
+      {/* Simple 3-step flow */}
+      <div className="mt-8 grid gap-4 border border-neutral-800 bg-neutral-950 p-6 md:grid-cols-3">
         <div>
-          <p className="font-mono text-xs text-neutral-500">STEP 01</p>
-          <p className="mt-2 font-medium">Generate an API Key</p>
+          <p className="font-mono text-xs text-neutral-500">STEP 1</p>
+          <p className="mt-2 font-medium">Open Our Backend</p>
           <p className="mt-1 text-sm text-neutral-400">
-            Open <strong className="text-white">Cloud Storage Platform</strong>, sign up (or use 1-Click Demo), go to{' '}
-            <span className="font-mono text-neutral-200">API Keys</span>, create an{' '}
-            <span className="font-mono text-neutral-200">upload</span> key, and copy the{' '}
-            <span className="font-mono text-neutral-200">.env</span> block.
+            Sign up or log in to our cloud storage platform, go to <span className="font-mono text-white">API Keys</span>,
+            and create an <span className="font-mono text-white">upload</span> key.
           </p>
         </div>
         <div>
-          <p className="font-mono text-xs text-neutral-500">STEP 02</p>
-          <p className="mt-2 font-medium">Paste into Your Backend</p>
+          <p className="font-mono text-xs text-neutral-500">STEP 2</p>
+          <p className="mt-2 font-medium">Copy your API credentials</p>
           <p className="mt-1 text-sm text-neutral-400">
-            Open <strong className="text-white">Your Backend (Client App)</strong> and paste{' '}
-            <span className="font-mono text-neutral-200">CLOUD_NAME</span>,{' '}
-            <span className="font-mono text-neutral-200">API_KEY</span>, and{' '}
-            <span className="font-mono text-neutral-200">API_SECRET</span> into the server credentials panel.
+            Copy your <span className="font-mono text-white">CLOUD_NAME</span>,{' '}
+            <span className="font-mono text-white">API_KEY</span>, and{' '}
+            <span className="font-mono text-white">API_SECRET</span>, then come back here.
           </p>
         </div>
         <div>
-          <p className="font-mono text-xs text-neutral-500">STEP 03</p>
-          <p className="mt-2 font-medium">Upload &amp; Stream Everywhere</p>
+          <p className="font-mono text-xs text-neutral-500">STEP 3</p>
+          <p className="mt-2 font-medium">Upload &amp; play in Your Backend</p>
           <p className="mt-1 text-sm text-neutral-400">
-            Upload any video (with Pause/Resume + SHA-256 chunks), watch <span className="font-mono text-neutral-200">ffmpeg</span>{' '}
-            transcode 360p/720p/1080p across 9 nodes, and play it in both dashboards.
+            Open <strong className="text-white">Your Backend</strong>, paste your API credentials, upload any video to
+            our server, and watch it play.
           </p>
         </div>
       </div>
 
-      {/* Two Dashboard Entry Cards */}
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
+      {/* Two options */}
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
         <Card className="flex flex-col justify-between p-8">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs uppercase tracking-widest text-neutral-500">Dashboard 01</span>
-              <span className="border border-neutral-800 px-2 py-0.5 font-mono text-xs text-neutral-400">
-                {session ? `Signed in: ${session.cloudName}` : 'Cloudinary-style Console'}
-              </span>
-            </div>
-            <h2 className="mt-4 text-2xl font-semibold">Cloud Storage Platform</h2>
-            <p className="mt-3 text-sm leading-relaxed text-neutral-400">
-              Manage your cloud account, inspect the live 9-node cluster across Zones A/B/C, generate and revoke scoped
-              API keys (<code className="text-neutral-200">upload</code>, <code className="text-neutral-200">read</code>,{' '}
-              <code className="text-neutral-200">admin</code>), and browse transcoded HLS videos.
+            <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Option 1</p>
+            <h2 className="mt-3 text-2xl font-semibold">Our Backend</h2>
+            <p className="mt-2 text-sm text-neutral-400">
+              Our cloud video storage platform. Create your cloud account, generate API keys, view uploaded videos, and
+              check the 9 storage nodes.
             </p>
           </div>
           <div className="mt-8">
             <Link to="/platform">
               <Button className="w-full py-3">
-                {session ? 'Open Cloud Storage Platform →' : 'Start Here: Open Cloud Platform →'}
+                {session ? `Open Our Backend (${session.cloudName}) →` : 'Go to Our Backend (Login / Sign Up) →'}
               </Button>
             </Link>
           </div>
@@ -82,23 +69,17 @@ export function Landing() {
 
         <Card className="flex flex-col justify-between p-8">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs uppercase tracking-widest text-neutral-500">Dashboard 02</span>
-              <span className="border border-neutral-800 px-2 py-0.5 font-mono text-xs text-neutral-400">
-                Customer Server + App
-              </span>
-            </div>
-            <h2 className="mt-4 text-2xl font-semibold">Your Backend (Client App)</h2>
-            <p className="mt-3 text-sm leading-relaxed text-neutral-400">
-              Simulates a developer&apos;s app server + browser uploader. Paste your API credentials from Dashboard 01,
-              sign upload URLs via HMAC-SHA256, upload 10 MB chunks directly to the Gateway, and stream the resulting HLS
-              video.
+            <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">Option 2</p>
+            <h2 className="mt-3 text-2xl font-semibold">Your Backend</h2>
+            <p className="mt-2 text-sm text-neutral-400">
+              Your own app server. Paste the API credentials you got from Our Backend, upload a video to our server, and
+              play the stream.
             </p>
           </div>
           <div className="mt-8">
             <Link to="/client">
               <Button variant="outline" className="w-full py-3">
-                Open Your Backend (Client App) →
+                Go to Your Backend (Paste API &amp; Upload) →
               </Button>
             </Link>
           </div>

@@ -1,18 +1,14 @@
-import crypto from 'node:crypto';
 import express from 'express';
 import { Account, ApiKey, Video } from '../db.js';
-import { hashPassword, verifyPassword, encrypt, decrypt, newApiKey, newApiSecret } from '../crypto.js';
+import { hashPassword, verifyPassword, encrypt, newApiKey, newApiSecret } from '../crypto.js';
 import { createLoginToken, requireLogin } from '../session.js';
-import { createUploadUrl, newPublicId } from '../../sdk/index.js';
 import { NODES } from '../../shared/cluster.js';
 import { redis } from '../cluster.js';
 
 export const accountsRouter = express.Router();
 accountsRouter.use(express.json());
 
-const MAX_DEMO_FILE_SIZE = 2 * 1024 * 1024 * 1024; // 2 GB
-
-// ---------- Account: signup, login, demo, me, logout everywhere ----------
+// ---------- Account: signup, login, me, logout everywhere ----------
 
 // SIGN UP: create the account and log the person in straight away
 accountsRouter.post('/accounts/signup', async (req, res) => {
@@ -47,29 +43,6 @@ accountsRouter.post('/accounts/login', async (req, res) => {
     return res.status(401).json({ error: 'Wrong email or password' });
   }
 
-  res.json({ cloudName: account.cloudName, ...createLoginToken(account) });
-});
-
-// ONE-CLICK DEMO LOGIN: lets visitors try uploading & streaming without creating an account
-accountsRouter.post('/accounts/demo', async (_req, res) => {
-  const cloudName = 'ourcloud-demo';
-  const email = 'demo@ourcloud.dev';
-  let account = await Account.findOne({ cloudName });
-  if (!account) {
-    try {
-      account = await Account.create({
-        email,
-        cloudName,
-        passwordHash: hashPassword(crypto.randomBytes(24).toString('hex')),
-      });
-    } catch (error) {
-      if (error.code === 11000) {
-        account = await Account.findOne({ $or: [{ cloudName }, { email }] });
-      } else {
-        throw error;
-      }
-    }
-  }
   res.json({ cloudName: account.cloudName, ...createLoginToken(account) });
 });
 
@@ -120,7 +93,7 @@ accountsRouter.delete('/keys/:apiKey', requireLogin, async (req, res) => {
   res.json({ revoked: req.params.apiKey });
 });
 
-// ---------- Videos & Direct Dashboard Upload ----------
+// ---------- Videos & Cluster Status ----------
 
 accountsRouter.get('/videos', requireLogin, async (req, res) => {
   const videos = await Video.find({ cloudName: req.cloudName })
@@ -137,45 +110,6 @@ accountsRouter.get('/videos', requireLogin, async (req, res) => {
     error: v.error,
     createdAt: v.createdAt,
   })));
-});
-
-// Signs an upload URL server-side for the logged-in user (no manual API key copying required)
-accountsRouter.post('/videos/upload-url', requireLogin, async (req, res) => {
-  const fileSize = Number(req.body?.fileSize);
-  if (!fileSize || fileSize < 1 || fileSize > MAX_DEMO_FILE_SIZE) {
-    return res.status(400).json({ error: 'fileSize must be between 1 byte and 2 GB' });
-  }
-
-  let key = await ApiKey.findOne({
-    cloudName: req.cloudName,
-    status: 'active',
-    role: { $in: ['upload', 'admin'] },
-  });
-
-  if (!key) {
-    const apiKey = newApiKey();
-    const apiSecret = newApiSecret();
-    key = await ApiKey.create({
-      apiKey,
-      cloudName: req.cloudName,
-      role: 'upload',
-      secretEncrypted: encrypt(apiSecret),
-    });
-  }
-
-  const publicId = newPublicId();
-  const gatewayUrl = (process.env.PUBLIC_GATEWAY_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-  const uploadUrl = createUploadUrl({
-    gatewayUrl,
-    cloudName: req.cloudName,
-    apiKey: key.apiKey,
-    apiSecret: decrypt(key.secretEncrypted),
-    publicId,
-    maxBytes: fileSize,
-    expiresInSeconds: 3600,
-  });
-
-  res.json({ publicId, uploadUrl });
 });
 
 // Live storage cluster status for the Overview page
